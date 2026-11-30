@@ -1,0 +1,18 @@
+node_modules/
+/.pnpm-store/
+dist/
+.vite/
+
+# Opt-in or legacy in-checkout test output
+/test-artifacts/
+/test-results/
+/playwright-report/
+/model-test-results/
+/model-test-report/
+/coverage/
+/blob-report/
+# Local Playwright browser cache
+playwright/.cache/
+
+*.tsbuildinfo
+.env.local

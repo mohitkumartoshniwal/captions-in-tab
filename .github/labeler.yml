@@ -1,0 +1,36 @@
+i18n:
+  - changed-files:
+      - any-glob-to-any-file: 'src/shared/i18n/**'
+models:
+  - changed-files:
+      - any-glob-to-any-file: 'src/shared/transcription/models*.ts'
+speech-languages:
+  - changed-files:
+      - any-glob-to-any-file: 'src/shared/transcription/languages*.ts'
+transcription:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/shared/transcription/worker/**'
+          - 'src/shared/transcription/inference-backend*.ts'
+          - 'src/shared/transcription/transcription-errors*.ts'
+          - 'src/shared/hooks/use-transcription.ts'
+ui:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/**/*.tsx'
+          - 'src/**/*.css'
+          - 'public/*.{svg,png,ico}'
+docs:
+  - changed-files:
+      - any-glob-to-any-file: '**/*.md'
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tests/**'
+          - 'src/**/*.test.{ts,tsx}'
+          - 'playwright.config.ts'
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/labeler.yml'

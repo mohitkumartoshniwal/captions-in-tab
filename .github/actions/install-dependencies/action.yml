@@ -1,0 +1,20 @@
+name: Install dependencies
+description: Set up Node and pnpm, restore the pnpm store, and install from the lockfile
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+    - run: npm install --global pnpm@11.25.0
+      shell: bash
+    - id: store
+      run: printf 'path=%s\n' "$(pnpm store path)" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - uses: actions/cache@v5
+      with:
+        path: ${{ steps.store.outputs.path }}
+        key: pnpm-${{ runner.os }}-${{ runner.arch }}-11.25.0-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
+    - run: pnpm install --frozen-lockfile --ignore-scripts
+      shell: bash

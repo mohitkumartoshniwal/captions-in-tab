@@ -1,0 +1,4 @@
+packages:
+  - .
+overrides:
+  yallist: 3.1.1

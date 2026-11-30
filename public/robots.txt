@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://captionoffline.vercel.app/sitemap.xml

@@ -1,0 +1,68 @@
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--muted-bg);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted-bg);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--muted-bg);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--danger);
+}
+
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+  --background: #f7f3fa;
+  --surface: #fff;
+  --dialog-surface: #fff;
+  --dialog-border: #a99db4;
+  --dialog-overlay: rgb(39 25 50 / 38%);
+  --foreground: #271932;
+  --muted: #5f5368;
+  --muted-bg: #eee6f3;
+  --primary: #604184;
+  --primary-hover: #50356f;
+  --primary-fg: #fff;
+  --border: #ddd2e5;
+  --input: #a99db4;
+  --ring: #604184;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --success: #15803d;
+  --radius: 0.65rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+.dark {
+  color-scheme: dark;
+  --background: #191620;
+  --surface: #23202c;
+  --dialog-surface: #312a3d;
+  --dialog-border: #7a698a;
+  --dialog-overlay: rgb(12 8 17 / 38%);
+  --foreground: #f7efff;
+  --muted: #cfc2da;
+  --muted-bg: #3b3248;
+  --primary: #d8b8f8;
+  --primary-hover: #e6cffc;
+  --primary-fg: #191620;
+  --border: #5d526a;
+  --input: #8d7d9c;
+  --ring: #d8b8f8;
+  --danger: #f87171;
+  --danger-bg: #450a0a;
+  --success: #4ade80;
+}

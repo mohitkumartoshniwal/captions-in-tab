@@ -1,0 +1,25 @@
+name: Speech-language verification
+description: Share a real transcription result for a model and speech language.
+title: "Speech verification: [language] with [model]"
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Speech language and code
+      placeholder: Assamese (as)
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model repository ID
+      placeholder: onnx-community/whisper-tiny
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Verification result
+      description: Include the browser and OS, a shareable reference clip or sample ID, expected text, actual text, and whether caption timing and export worked. Passes and failures are useful. Share recordings you have permission to publish.
+    validations:
+      required: true

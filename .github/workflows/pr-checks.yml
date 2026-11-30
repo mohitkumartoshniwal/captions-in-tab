@@ -1,0 +1,136 @@
+name: PR checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/actions/install-dependencies/action.yml
+      - .github/workflows/pr-checks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cache:
+    name: Warm pnpm cache
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-dependencies
+
+  changes:
+    name: Classify PR changes
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.paths.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: paths
+        run: node scripts/pr-changes.mjs docs
+
+  unit:
+    name: Unit tests
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require a successful classification
+        if: needs.changes.result != 'success'
+        run: exit 1
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-dependencies
+      - run: pnpm run check
+      - run: pnpm test
+
+  playwright:
+    name: Playwright E2E
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Require a successful classification
+        if: needs.changes.result != 'success'
+        run: exit 1
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/install-dependencies
+      - id: browser
+        run: node scripts/pr-changes.mjs browser
+      - name: Set test output directory
+        run: printf 'CAPTIONOFFLINE_TEST_ARTIFACTS_DIR=%s/captionoffline-test-artifacts\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - id: build
+        run: pnpm --config.node-experimental-package-map=true run build
+      - name: Install Chromium for model-only changes
+        id: chromium
+        if: steps.browser.outputs.model_only == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install cross-browser engines
+        id: cross-browser
+        if: steps.browser.outputs.model_only == 'false'
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Run the Chromium workflow smoke test
+        if: steps.browser.outputs.model_only == 'true'
+        run: pnpm run test:e2e --project=chromium-desktop --grep 'sample transcription edits and downloads'
+      - name: Run the full browser suite with recordings
+        if: steps.browser.outputs.model_only == 'false'
+        run: pnpm run test:e2e:record --workers=3
+      - name: Download and transcribe with newly added models
+        if: >-
+          ${{ !cancelled() && steps.build.outcome == 'success' &&
+          (steps.chromium.outcome == 'success' || steps.cross-browser.outcome == 'success') &&
+          steps.browser.outputs.added_models != '' && steps.browser.outputs.added_models != '[]' }}
+        env:
+          PW_MODEL_IDS: ${{ steps.browser.outputs.added_models }}
+          PW_MODEL_COLD_ONLY: '1'
+        run: pnpm run test:model --workers=1
+      - name: Upload Playwright report and recordings
+        id: report
+        if: ${{ !cancelled() && steps.browser.outputs.model_only != '' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report
+          path: ${{ runner.temp }}/captionoffline-test-artifacts/e2e/report/
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Link recordings in the run summary
+        if: ${{ !cancelled() && steps.report.outputs.artifact-url != '' }}
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: printf '[Download the Playwright report and recordings](%s)\n' "$REPORT_URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload real-model report
+        id: model-report
+        if: ${{ !cancelled() && steps.browser.outputs.added_models != '' && steps.browser.outputs.added_models != '[]' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-model-report
+          path: ${{ runner.temp }}/captionoffline-test-artifacts/model/report/
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Link model verification in the run summary
+        if: ${{ !cancelled() && steps.model-report.outputs.artifact-url != '' }}
+        env:
+          REPORT_URL: ${{ steps.model-report.outputs.artifact-url }}
+        run: printf '[Download the real-model verification report](%s)\n' "$REPORT_URL" >> "$GITHUB_STEP_SUMMARY"
