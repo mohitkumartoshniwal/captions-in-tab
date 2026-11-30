@@ -97,6 +97,9 @@ jobs:
       - name: Run the full browser suite with recordings
         if: steps.browser.outputs.model_only == 'false'
         run: pnpm run test:e2e:record --workers=3
+      - name: Verify recorded browser videos
+        if: steps.browser.outputs.model_only == 'false'
+        run: find "$CAPTIONOFFLINE_TEST_ARTIFACTS_DIR/e2e/report" -type f -name '*.webm' -print -quit | grep -q .
       - name: Download and transcribe with newly added models
         if: >-
           ${{ !cancelled() && steps.build.outcome == 'success' &&
